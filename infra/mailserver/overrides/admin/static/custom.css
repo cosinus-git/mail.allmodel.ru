@@ -1,0 +1,221 @@
+/* =============================================================
+   aLLModel.ru — фирменный стиль для страницы логина Mailu
+   Тёмная тема по умолчанию, светлая через prefers-color-scheme
+   Цвета: https://allmodel.ru (Tailwind CSS custom properties)
+   ============================================================= */
+
+/* --- CSS Variables (Theme) --- */
+:root {
+  --accent-blue: #3b82f6;
+  --accent-blue-dim: #1d4ed8;
+  --accent-blue-light: #93c5fd;
+  --accent-cyan: #22d3ee;
+  --gradient-primary: linear-gradient(90deg, #1677ff 0%, #7c3aed 100%);
+  --bg-body: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #263449;
+  --bg-input: #1e293b;
+  --border-subtle: #334155;
+  --border-focus: #3b82f6;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --btn-primary-bg: linear-gradient(90deg, #1677ff 0%, #7c3aed 100%);
+  --btn-primary-hover: linear-gradient(90deg, #2563eb 0%, #9333ea 100%);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --accent-blue: #1677ff;
+    --accent-blue-dim: #1d4ed8;
+    --accent-blue-light: #60a5fa;
+    --bg-body: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --bg-input: #ffffff;
+    --border-subtle: #e2e8f0;
+    --border-focus: #1677ff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --btn-primary-bg: linear-gradient(90deg, #1677ff 0%, #7c3aed 100%);
+    --btn-primary-hover: linear-gradient(90deg, #2563eb 0%, #9333ea 100%);
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* --- Layout: центрируем форму логина --- */
+.login-layout {
+  margin-left: 0 !important;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-body);
+  font-family: var(--font-body);
+}
+
+.login-layout .container-fluid {
+  max-width: 440px;
+  padding: 1.5rem;
+}
+
+.login-layout .card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.login-layout .card-body {
+  padding: 2rem !important;
+}
+
+.login-layout .card-header {
+  display: none !important;
+}
+
+/* --- Бренд-блок (лого + название) --- */
+.login-layout .text-center.mb-4 {
+  margin-bottom: 1.5rem !important;
+}
+
+.login-layout .text-center.mb-4 img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.login-layout .h3.fw-bold {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.5rem;
+  color: var(--text-primary) !important;
+}
+
+.login-layout .brand-link {
+  display: none !important;
+}
+
+/* --- Скрываем сайдбар и хедер --- */
+.login-layout .main-sidebar,
+.login-layout .main-header,
+.login-layout .main-footer {
+  display: none !important;
+}
+
+/* --- Форма --- */
+.login-layout .form-control {
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  color: var(--text-primary) !important;
+  font-size: 0.95rem;
+  padding: 0.7rem 1rem;
+  height: auto !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-layout .form-control:focus {
+  border-color: var(--border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+  outline: none !important;
+}
+
+.login-layout .form-control::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.login-layout .form-group label {
+  color: var(--text-secondary) !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+/* --- Кнопка входа --- */
+.login-layout .btn-default,
+.login-layout .btn {
+  background: var(--btn-primary-bg) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.7rem 1.5rem !important;
+  width: 100%;
+  transition: opacity 0.2s, transform 0.15s;
+  text-shadow: none !important;
+}
+
+.login-layout .btn-default:hover,
+.login-layout .btn:hover {
+  background: var(--btn-primary-hover) !important;
+  opacity: 0.95;
+  transform: translateY(-1px);
+}
+
+.login-layout .btn:active {
+  transform: translateY(0);
+}
+
+/* --- Кнопки Admin / Webmail (рядом) --- */
+.login-layout .form-group .row .col-lg-6 .btn-default,
+.login-layout .form-group .row .col-lg-12 .btn-default {
+  margin-top: 0.5rem;
+}
+
+.login-layout .form-group:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* --- Флеш-сообщения --- */
+.login-layout .alert {
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.login-layout .alert-danger {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+@media (prefers-color-scheme: light) {
+  .login-layout .alert-danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+}
+
+/* --- Другие оверрайды AdminLTE / Mailu --- */
+.login-layout .wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+.login-layout .content-wrapper,
+.login-layout .content {
+  min-height: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.login-layout .row.mb-2 {
+  display: none !important;
+}
+
+.login-layout .form-group {
+  margin-bottom: 1rem !important;
+}
+
+.login-layout .text-xs.text-muted {
+  color: var(--text-muted) !important;
+}

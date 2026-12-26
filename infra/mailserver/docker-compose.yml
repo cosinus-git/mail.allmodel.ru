@@ -1,0 +1,144 @@
+# Mailu вЂ” Р»С‘РіРєРёР№ РїРѕС‡С‚РѕРІС‹Р№ СЃРµСЂРІРµСЂ РІ Docker (РѕСЃРЅРѕРІР°РЅРѕ РЅР° РѕС„РёС†РёР°Р»СЊРЅРѕРј С€Р°Р±Р»РѕРЅРµ)
+# https://github.com/Mailu/Mailu В· СЂРµР»РёР· 2024.06.67
+#
+# РђСЂС…РёС‚РµРєС‚СѓСЂР° РЅР° 137.22.146.47:
+#   - РџРѕС‡С‚РѕРІС‹Рµ РїРѕСЂС‚С‹ (25/143/587/993) РѕР±СЃР»СѓР¶РёРІР°РµС‚ front (nginx) Mailu РЅР°РїСЂСЏРјСѓСЋ.
+#   - Р’РµР±-РёРЅС‚РµСЂС„РµР№СЃ (mail.allmodel.ru) РѕС‚РґР°С‘С‚ С…РѕСЃС‚-nginx (СЃРј. infra/nginx-allmodel.conf),
+#     РїСЂРѕРєСЃРёСЂСѓСЏ РЅР° 127.0.0.1:8080 (front:80). TLS РІРµР±Р° вЂ” С…РѕСЃС‚-certbot.
+#   - TLS РїРѕС‡С‚РѕРІС‹С… РїСЂРѕС‚РѕРєРѕР»РѕРІ вЂ” СЃРµСЂС‚РёС„РёРєР°С‚ СЃ С…РѕСЃС‚Р° (/etc/letsencrypt, TLS_FLAVOR=mail).
+#   - POP3, Р°РЅС‚РёРІРёСЂСѓСЃ, WebDAV, fetchmail РѕС‚РєР»СЋС‡РµРЅС‹ (DNS/РґРёР·Р°Р№РЅ: С‚РѕР»СЊРєРѕ SMTP/IMAP + РІРµР±).
+#
+# Р—Р°РїСѓСЃРє:  docker compose up -d
+# РљРѕРЅС„РёРі: mailu.env В· Р»РёРјРёС‚С‹ СЂРµСЃСѓСЂСЃРѕРІ: docker-compose.override.yml
+# РџСѓС‚Рё РЅР° С…РѕСЃС‚Рµ: /opt/mailserver/* ; СЃРµСЂС‚РёС„РёРєР°С‚С‹ СЃРјРѕРЅС‚РёСЂРѕРІР°РЅС‹ СЃ /etc/letsencrypt (ro)
+
+services:
+  front:
+    image: ghcr.io/mailu/nginx:2024.06.67
+    restart: always
+    env_file: mailu.env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+      - FSETID
+      - SYS_CHROOT
+      - CHOWN
+      - KILL
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 524288
+    ports:
+      - "25:25"               # SMTP (STARTTLS)
+      - "143:143"             # IMAP
+      - "587:587"             # SMTP Submission (STARTTLS)
+      - "993:993"             # IMAPS
+      - "127.0.0.1:8080:80"   # РІРµР±-РёРЅС‚РµСЂС„РµР№СЃ: РЅР°СЂСѓР¶Сѓ С‚РѕР»СЊРєРѕ С‡РµСЂРµР· С…РѕСЃС‚-nginx
+    volumes:
+      - /etc/letsencrypt:/certs:ro
+      - /opt/mailserver/overrides/nginx:/overrides:ro
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    volumes:
+      - /opt/mailserver/redis:/data
+
+  imap:
+    image: ghcr.io/mailu/dovecot:2024.06.67
+    restart: always
+    env_file: mailu.env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+      - SYS_CHROOT
+      - KILL
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 524288
+    volumes:
+      - /opt/mailserver/mail:/mail
+    depends_on:
+      - front
+
+  smtp:
+    image: ghcr.io/mailu/postfix:2024.06.67
+    restart: always
+    env_file: mailu.env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SYS_CHROOT
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 524288
+    volumes:
+      - /opt/mailserver/mailqueue:/queue
+    tmpfs:
+      - /queue/pid
+    depends_on:
+      - front
+
+  antispam:
+    image: ghcr.io/mailu/rspamd:2024.06.67
+    restart: always
+    env_file: mailu.env
+    volumes:
+      - /opt/mailserver/filter:/var/lib/rspamd
+      - /opt/mailserver/dkim:/dkim:ro
+    depends_on:
+      - front
+
+  admin:
+    image: ghcr.io/mailu/admin:2024.06.67
+    restart: always
+    env_file: mailu.env
+    volumes:
+      - /opt/mailserver/data:/data
+      - /opt/mailserver/dkim:/dkim
+      - /opt/mailserver/overrides/admin/static/custom.css:/app/mailu/static/custom.css:ro
+      - /opt/mailserver/overrides/admin/templates/base_sso.html:/app/mailu/sso/templates/base_sso.html:ro
+      - /opt/mailserver/overrides/admin/srslib.py:/app/venv/lib/python3.12/site-packages/srslib.py:ro
+    depends_on:
+      - redis
+
+  webmail:
+    image: ghcr.io/mailu/webmail:2024.06.67
+    restart: always
+    env_file: mailu.env
+    volumes:
+      - /opt/mailserver/webmail:/data
+      - /opt/mailserver/overrides/roundcube:/overrides:ro
+    depends_on:
+      - imap
+
+# Mailu assumes its docker bridge subnet is 192.168.203.0/24 (its default SUBNET
+# value). Backends (dovecot passdb/userdb, postfix maps via podop) use this CIDR
+# for allow_real_nets/trust rules. Pinning the network here keeps reality in sync.
+networks:
+  default:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.203.0/24

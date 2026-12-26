@@ -1,0 +1,26 @@
+# Лимиты ресурсов стека Mailu (по умолчанию применяется вместе с docker-compose.yml)
+# Цель (дизайн): потребление RAM в простое ≤ 512 МБ суммарно.
+# Верхняя граница каждого контейнера — 512M (redis меньше).
+
+services:
+  front:
+    mem_limit: 512m
+    restart: always
+  redis:
+    mem_limit: 128m
+    restart: always
+  imap:
+    mem_limit: 512m
+    restart: always
+  smtp:
+    mem_limit: 512m
+    restart: always
+  antispam:
+    mem_limit: 512m
+    restart: always
+  admin:
+    mem_limit: 512m
+    restart: always
+  webmail:
+    mem_limit: 512m
+    restart: always

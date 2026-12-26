@@ -1,0 +1,40 @@
+{%- import "macros.html" as macros %}
+{%- import "bootstrap/utils.html" as utils %}
+<!doctype html>
+<html lang="{{ get_locale() }}" data-static="/static/">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% trans %}Admin page for{% endtrans %} {{ config["SITENAME"] }}">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>{{ config["SITENAME"] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
+  </head>
+  <body class="hold-transition layout-fixed">
+    <div class="wrapper">
+      <div class="content-wrapper login-layout">
+        <section class="content-header d-none">
+          <div class="container-fluid">
+            <div class="row mb-2">
+              <div class="col-sm-6">
+                <h1 class="m-0">{%- block title %}{%- endblock %}</h1>
+                <small>{% block subtitle %}{% endblock %}</small>
+              </div>
+              <div class="col-sm-6">
+                {%- block main_action %}{%- endblock %}
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="content">
+          {{ utils.flashed_messages(container=False, default_category='success') }}
+          {%- block content %}{%- endblock %}
+        </div>
+      </div>
+    </div>
+    <script src="{{ url_for('static', filename='vendor.js') }}"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

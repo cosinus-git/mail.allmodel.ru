@@ -1,0 +1,5 @@
+.opencode/
+certs/
+.env
+*.log
+*.tmp
